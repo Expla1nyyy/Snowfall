@@ -13,7 +13,6 @@
 		F1D216FB30AA41C500902E36 /* SnowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D216F030AA41C500902E36 /* SnowView.swift */; };
 		F1D216FC30AA41C500902E36 /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = F1D216F130AA41C500902E36 /* Shaders.metal */; };
 		F1D216FD30AA41C500902E36 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F1D216F330AA41C500902E36 /* Assets.xcassets */; };
-		F1D216FE30AA41C500902E36 /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = F1D216F530AA41C500902E36 /* Info.plist */; };
 		F1D216FF30AA41C500902E36 /* SnowEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D216F730AA41C500902E36 /* SnowEngine.swift */; };
 /* End PBXBuildFile section */
 
@@ -162,7 +161,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				F1D216FD30AA41C500902E36 /* Assets.xcassets in Resources */,
-				F1D216FE30AA41C500902E36 /* Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
