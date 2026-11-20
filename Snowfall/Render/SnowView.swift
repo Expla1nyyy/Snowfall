@@ -11,6 +11,7 @@ final class SnowView: MTKView, MTKViewDelegate {
 
     let screenRect: CGRect
     let engine = SnowEngine()
+    private let settings: SnowSettings
 
     private let cmdQueue: MTLCommandQueue
     private var pipeline: MTLRenderPipelineState!
@@ -24,13 +25,15 @@ final class SnowView: MTKView, MTKViewDelegate {
     private var mouseVel = SIMD2<Float>(0, 0)
     private var surfaceTTL: Float = 0
 
-    init(frame: CGRect, screenRect: CGRect) {
+    init(frame: CGRect, screenRect: CGRect, settings: SnowSettings) {
         self.screenRect = screenRect
+        self.settings = settings
         guard let dev = MTLCreateSystemDefaultDevice() else { fatalError("Metal недоступен") }
         self.cmdQueue = dev.makeCommandQueue()!
         super.init(frame: frame, device: dev)
 
-        wantsLayer = true; delegate = self
+        wantsLayer = true
+        delegate = self
         colorPixelFormat = .bgra8Unorm
         clearColor = MTLClearColorMake(0, 0, 0, 0)
         framebufferOnly = true
@@ -38,9 +41,7 @@ final class SnowView: MTKView, MTKViewDelegate {
         drawableSize = frame.size
         layerContentsPlacement = .scaleAxesIndependently
         enableSetNeedsDisplay = false
-        
-        // 30 FPS — золотая середина для MacBook Air 2013
-        preferredFramesPerSecond = 30
+        preferredFramesPerSecond = settings.fps
         isPaused = false
         (layer as? CAMetalLayer)?.isOpaque = false
         layer?.backgroundColor = NSColor.clear.cgColor
@@ -52,15 +53,19 @@ final class SnowView: MTKView, MTKViewDelegate {
         let att = desc.colorAttachments[0]!
         att.pixelFormat = colorPixelFormat
         att.isBlendingEnabled = true
-        att.rgbBlendOperation = .add; att.alphaBlendOperation = .add
-        att.sourceRGBBlendFactor = .one; att.sourceAlphaBlendFactor = .one
+        att.rgbBlendOperation = .add
+        att.alphaBlendOperation = .add
+        att.sourceRGBBlendFactor = .one
+        att.sourceAlphaBlendFactor = .one
         att.destinationRGBBlendFactor = .oneMinusSourceAlpha
         att.destinationAlphaBlendFactor = .oneMinusSourceAlpha
         pipeline = try! dev.makeRenderPipelineState(descriptor: desc)
 
         for _ in 0..<kInFlight {
-            instanceBuffers.append(dev.makeBuffer(length: MemoryLayout<Instance>.stride * kMaxInstances, options: .storageModeShared)!)
-            uniformBuffers.append(dev.makeBuffer(length: MemoryLayout<Uniforms>.stride, options: .storageModeShared)!)
+            instanceBuffers.append(dev.makeBuffer(length: MemoryLayout<Instance>.stride * kMaxInstances,
+                                                  options: .storageModeShared)!)
+            uniformBuffers.append(dev.makeBuffer(length: MemoryLayout<Uniforms>.stride,
+                                                 options: .storageModeShared)!)
         }
         engine.resize(width: Float(frame.width), height: Float(frame.height))
     }
@@ -85,9 +90,8 @@ final class SnowView: MTKView, MTKViewDelegate {
         let g = NSEvent.mouseLocation
         let primaryH = NSScreen.screens.first?.frame.height ?? screenRect.height
         let cur = SIMD2<Float>(Float(g.x), Float(primaryH - g.y))
-
-        if let p = prevMouse {
-            var v = (cur - p) / dt
+        if let pm = prevMouse {
+            var v = (cur - pm) / dt
             let len = simd_length(v)
             if len > 4000 { v *= 4000 / len }
             mouseVel = mouseVel * 0.6 + v * 0.4
@@ -95,21 +99,24 @@ final class SnowView: MTKView, MTKViewDelegate {
         prevMouse = cur
 
         let local = cur - SIMD2<Float>(Float(screenRect.minX), Float(screenRect.minY))
+        let down = (NSEvent.pressedMouseButtons & 1) != 0
 
         surfaceTTL -= dt
         if surfaceTTL <= 0 {
-            surfaceTTL = 0.2 // опрос окон 5 раз в секунду (оптимизация)
+            surfaceTTL = 0.2
             engine.updateSurfaces(screenRect: screenRect)
         }
 
-        engine.step(dt: dt, mouse: local, mouseVel: mouseVel)
+        engine.step(dt: dt, mouse: local, mouseVel: mouseVel,
+                    mouseDown: down, params: settings.makeParams())
         render()
     }
 
     private func render() {
         _ = semaphore.wait(timeout: .distantFuture)
         guard let rpd = currentRenderPassDescriptor, let drawable = currentDrawable,
-              let cmd = cmdQueue.makeCommandBuffer(), let enc = cmd.makeRenderCommandEncoder(descriptor: rpd) else {
+              let cmd = cmdQueue.makeCommandBuffer(),
+              let enc = cmd.makeRenderCommandEncoder(descriptor: rpd) else {
             semaphore.signal(); return
         }
 
@@ -122,7 +129,9 @@ final class SnowView: MTKView, MTKViewDelegate {
         enc.setRenderPipelineState(pipeline)
         enc.setVertexBuffer(instanceBuffers[slot], offset: 0, index: 0)
         enc.setVertexBuffer(uniformBuffers[slot], offset: 0, index: 1)
-        if count > 0 { enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: count) }
+        if count > 0 {
+            enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: count)
+        }
         enc.endEncoding()
 
         let sem = semaphore

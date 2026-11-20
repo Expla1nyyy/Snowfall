@@ -1,23 +1,24 @@
 #include <metal_stdlib>
 using namespace metal;
 
-//layout должен совпадать со структурой instance (3 × float4 = 48 байт)
+// layout совпадает со Swift Instance: 4 × float4 = 64 байта
 struct Instance {
-    float4 rect;
-    float4 shape;
-    float4 color;
+    float4 quad;    // cx, cy, quadHalfW, quadHalfH  (квад с запасом под ореол)
+    float4 body;    // coreHalfW, coreHalfH, corner, alpha
+    float4 fx;      // glow, softness, -, -
+    float4 color;   // r, g, b, -
 };
 
-struct Uniforms {
-    float2 viewport;
-};
+struct Uniforms { float2 viewport; };
 
 struct VOut {
     float4 pos [[position]];
-    float2 uv;
-    float2 halfSize;
+    float2 px;
+    float2 coreHalf;
     float  corner;
     float  alpha;
+    float  glow;
+    float  soft;
     float3 color;
 };
 
@@ -33,28 +34,29 @@ vertex VOut snowVertex(uint vid [[vertex_id]],
 {
     Instance s = instances[iid];
     float2 c = kCorners[vid];
-    float2 p = s.rect.xy + c * s.rect.zw;
+    float2 p = s.quad.xy + c * s.quad.zw;
 
     VOut o;
     o.pos      = float4(p.x / u.viewport.x * 2.0 - 1.0,
-                        1.0 - p.y / u.viewport.y * 2.0,
-                        0.0, 1.0);
-    o.uv       = c;
-    o.halfSize = s.rect.zw;
-    o.corner   = s.shape.x;
-    o.alpha    = s.shape.y;
+                        1.0 - p.y / u.viewport.y * 2.0, 0.0, 1.0);
+    o.px       = c * s.quad.zw;
+    o.coreHalf = s.body.xy;
+    o.corner   = s.body.z;
+    o.alpha    = s.body.w;
+    o.glow     = s.fx.x;
+    o.soft     = max(s.fx.y, 0.5);
     o.color    = s.color.rgb;
     return o;
 }
 
-fragment float4 snowFragment(VOut vin [[stage_in]])
+fragment float4 snowFragment(VOut v [[stage_in]])
 {
-    // corner == halfSize -> круг (снежинка), corner < halfSize -> капсула (сугроб)
-    float2 p = vin.uv * vin.halfSize;
-    float  r = min(vin.corner, min(vin.halfSize.x, vin.halfSize.y));
-    float2 d = abs(p) - (vin.halfSize - r);
+    float  r = min(v.corner, min(v.coreHalf.x, v.coreHalf.y));
+    float2 d = abs(v.px) - (v.coreHalf - r);
     float  dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
 
-    float a = clamp(0.5 - dist, 0.0, 1.0) * vin.alpha;   // ~1px антиалиасинг
-    return float4(vin.color * a, a);                     // premultiplied alpha
+    float core = clamp(0.5 - dist / v.soft, 0.0, 1.0);
+    float halo = exp(-max(dist, 0.0) * (0.55 / v.soft)) * v.glow;
+    float a = clamp(core + halo * 0.5, 0.0, 1.0) * v.alpha;
+    return float4(v.color * a, a);   // premultiplied
 }

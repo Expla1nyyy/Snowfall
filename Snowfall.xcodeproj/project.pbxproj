@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F1161BC730B058F900B39947 /* SnowSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1161BC630B058F900B39947 /* SnowSettings.swift */; };
+		F1161BC930B05A2600B39947 /* ControlPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1161BC830B05A2600B39947 /* ControlPanel.swift */; };
+		F16B723D30AD9D1C00EF55C9 /* DockInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = F16B723C30AD9D1C00EF55C9 /* DockInfo.swift */; };
 		F1D216F830AA41C500902E36 /* Overlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D216EC30AA41C400902E36 /* Overlay.swift */; };
 		F1D216F930AA41C500902E36 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D216ED30AA41C400902E36 /* AppDelegate.swift */; };
 		F1D216FA30AA41C500902E36 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D216EE30AA41C400902E36 /* main.swift */; };
@@ -17,6 +20,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		F1161BC630B058F900B39947 /* SnowSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnowSettings.swift; sourceTree = "<group>"; };
+		F1161BC830B05A2600B39947 /* ControlPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlPanel.swift; sourceTree = "<group>"; };
+		F16B723C30AD9D1C00EF55C9 /* DockInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockInfo.swift; sourceTree = "<group>"; };
 		F1D216D930AA404100902E36 /* Snowfall.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Snowfall.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F1D216EC30AA41C400902E36 /* Overlay.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Overlay.swift; sourceTree = "<group>"; };
 		F1D216ED30AA41C400902E36 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -72,6 +78,8 @@
 				F1D216EC30AA41C400902E36 /* Overlay.swift */,
 				F1D216ED30AA41C400902E36 /* AppDelegate.swift */,
 				F1D216EE30AA41C400902E36 /* main.swift */,
+				F1161BC630B058F900B39947 /* SnowSettings.swift */,
+				F1161BC830B05A2600B39947 /* ControlPanel.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -98,6 +106,7 @@
 			isa = PBXGroup;
 			children = (
 				F1D216F730AA41C500902E36 /* SnowEngine.swift */,
+				F16B723C30AD9D1C00EF55C9 /* DockInfo.swift */,
 			);
 			path = Sim;
 			sourceTree = "<group>";
@@ -171,10 +180,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F16B723D30AD9D1C00EF55C9 /* DockInfo.swift in Sources */,
 				F1D216FF30AA41C500902E36 /* SnowEngine.swift in Sources */,
 				F1D216F930AA41C500902E36 /* AppDelegate.swift in Sources */,
+				F1161BC930B05A2600B39947 /* ControlPanel.swift in Sources */,
 				F1D216F830AA41C500902E36 /* Overlay.swift in Sources */,
 				F1D216FA30AA41C500902E36 /* main.swift in Sources */,
+				F1161BC730B058F900B39947 /* SnowSettings.swift in Sources */,
 				F1D216FB30AA41C500902E36 /* SnowView.swift in Sources */,
 				F1D216FC30AA41C500902E36 /* Shaders.metal in Sources */,
 			);
